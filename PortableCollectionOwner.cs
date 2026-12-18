@@ -183,6 +183,17 @@ internal sealed class PortableCollectionSection : ICollectionViewBoardSection
             return true;
         }
 
+        if (pd.MementosDeposited != null)
+        {
+            foreach (KeyValuePair<string, BasicCollectionBoardData.Data> entry in pd.MementosDeposited.Enumerate())
+            {
+                if (entry.Value.IsDeposited)
+                {
+                    return true;
+                }
+            }
+        }
+
         if (_list is ICollectionViewerItemList itemList)
         {
             foreach (ICollectionViewerItem item in itemList.GetCollectionViewerItems())
@@ -289,11 +300,17 @@ internal sealed class PortableCollectionBoardOwner : ICollectionViewBoardOwner
             pd.MementosDeposited.SetData(itemName, data);
         }
 
+        if (!pd.DeskPlacedMementoList)
+        {
+            pd.DeskPlacedMementoList = true;
+        }
+
         if (memento.CollectedAmount > 0)
         {
             memento.Take(1, showCounter: false);
         }
 
+        CollectableItemManager.IncrementVersion();
         _logger.LogInfo($"Remotely deposited memento '{itemName}' into Bellhome collection.");
     }
 }

@@ -74,6 +74,7 @@ internal sealed class PortableBoardController : MonoBehaviour
 
     private ManualLogSource _logger = null!;
     private ConfigEntry<KeyboardShortcut> _toggleKey = null!;
+    private ConfigEntry<bool> _requireBellhomeUnlock = null!;
     private BellhomeBoardExtractor _extractor = null!;
 
     private ExtractedBoardBundle? _bundle;
@@ -87,11 +88,13 @@ internal sealed class PortableBoardController : MonoBehaviour
     public void Initialize(
         ManualLogSource logger,
         ConfigEntry<KeyboardShortcut> toggleKey,
+        ConfigEntry<bool> requireBellhomeUnlock,
         ConfigEntry<bool> alwaysShowAllSections,
         ConfigEntry<bool> allowRemoteMementoDeposit)
     {
         _logger = logger;
         _toggleKey = toggleKey;
+        _requireBellhomeUnlock = requireBellhomeUnlock;
         _extractor = new BellhomeBoardExtractor(
             logger,
             () => alwaysShowAllSections.Value,
@@ -218,7 +221,32 @@ internal sealed class PortableBoardController : MonoBehaviour
             return false;
         }
 
+        if (_requireBellhomeUnlock != null
+            && _requireBellhomeUnlock.Value
+            && !HasUnlockedBellhomeCollectionBoard(PlayerData.instance))
+        {
+            _logger.LogDebug(
+                "Portable CollectionViewBoard is locked until Bellhome is unlocked and the collection UI has been opened in Bellhome at least once.");
+            return false;
+        }
+
         return true;
+    }
+
+    internal static bool HasUnlockedBellhomeCollectionBoard(PlayerData? pd)
+    {
+        if (pd == null || !pd.BelltownHouseUnlocked || !pd.BelltownHouseVisited)
+        {
+            return false;
+        }
+
+        // In vanilla Silksong, each of the 5 CollectionViewerDesk sections has an UnlockSaveBool
+        // that is only set when Hornet interacts with the Bellhome desk in Belltown_Room_Spare.
+        return pd.ConstructedMaterium
+            || pd.DeskPlacedRelicList
+            || pd.DeskPlacedLibrarianList
+            || pd.DeskPlacedReelbugList
+            || pd.DeskPlacedMementoList;
     }
 
     private IEnumerator OpenBoardFlowCoroutine()
@@ -256,6 +284,7 @@ internal sealed class PortableBoardController : MonoBehaviour
         GameManager? gm = GameManager.instance;
         if (gm == null || gm.GameState != GameState.PLAYING || gm.IsInSceneTransition)
         {
+            HideBoardObjects();
             _state = BoardState.Closed;
             ReleaseLocksImmediate();
             yield break;
@@ -278,6 +307,9 @@ internal sealed class PortableBoardController : MonoBehaviour
         if (GetCurrentItemCount(board) <= 0)
         {
             _logger.LogInfo("Bellhome CollectionViewBoard currently has no unlocked items to display.");
+            // Deactivate the board immediately so raw un-opened UI elements (prompts/frames) never
+            // remain stuck visible and unclosable on screen when OpenBoard() is not called.
+            HideBoardObjects();
             _state = BoardState.Closed;
             StartCoroutine(ReleaseLocksNextFrame());
             yield break;
@@ -461,6 +493,10 @@ internal sealed class PortableBoardController : MonoBehaviour
             {
                 _cachedPane.PaneEnd();
             }
+            else
+            {
+                HideBoardObjects();
+            }
         }
 
         if (GameCameras.instance != null)
@@ -470,6 +506,24 @@ internal sealed class PortableBoardController : MonoBehaviour
 
         _state = BoardState.Closed;
         ReleaseLocksImmediate();
+    }
+
+    private void HideBoardObjects()
+    {
+        if (_bundle == null)
+        {
+            return;
+        }
+
+        if (_bundle.Board != null && _bundle.Board.gameObject.activeSelf)
+        {
+            _bundle.Board.gameObject.SetActive(false);
+        }
+
+        if (_bundle.HostObject != null && _bundle.HostObject.activeSelf)
+        {
+            _bundle.HostObject.SetActive(false);
+        }
     }
 
     private void SubscribeBoardEvents(CollectionViewBoard board)

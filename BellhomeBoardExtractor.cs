@@ -197,6 +197,11 @@ internal sealed class BellhomeBoardExtractor
                 directBundle.AlignToHudCamera();
                 // Allow one frame for Awake/Start on InventoryPaneStandalone and InventoryItemGrid to finish.
                 yield return null;
+                if (directBundle.Board != null && directBundle.Board.gameObject.activeSelf)
+                {
+                    directBundle.Board.gameObject.SetActive(false);
+                }
+
                 _logger.LogDebug("Successfully cloned Bellhome CollectionViewBoard directly from active Bellhome scene.");
             }
 
@@ -346,6 +351,11 @@ internal sealed class BellhomeBoardExtractor
             extracted.Board.gameObject.SetActive(true);
             extracted.AlignToHudCamera();
             yield return null;
+            if (extracted.Board != null && extracted.Board.gameObject.activeSelf)
+            {
+                extracted.Board.gameObject.SetActive(false);
+            }
+
             _logger.LogDebug("Successfully extracted and cached Bellhome CollectionViewBoard.");
         }
 

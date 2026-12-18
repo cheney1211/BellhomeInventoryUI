@@ -11,6 +11,7 @@ public partial class BellhomeInventoryUIPlugin : BaseUnityPlugin
     private Harmony? _harmony;
 
     internal static ConfigEntry<KeyboardShortcut> ToggleBoardKey { get; private set; } = null!;
+    internal static ConfigEntry<bool> RequireBellhomeUnlock { get; private set; } = null!;
     internal static ConfigEntry<bool> AllowRemoteMementoDeposit { get; private set; } = null!;
     internal static ConfigEntry<bool> AlwaysShowAllSections { get; private set; } = null!;
 
@@ -21,6 +22,12 @@ public partial class BellhomeInventoryUIPlugin : BaseUnityPlugin
             "ToggleCollectionBoard",
             new KeyboardShortcut(KeyCode.F1),
             "Shortcut key to open the Bellhome Collection View Board from any scene (use the game's Cancel key to close).");
+
+        RequireBellhomeUnlock = Config.Bind(
+            "Gameplay",
+            "RequireBellhomeUnlock",
+            true,
+            "When enabled, the portable Collection View Board can only be opened after unlocking Bellhome and opening the Collection View Board in Bellhome at least once.");
 
         AllowRemoteMementoDeposit = Config.Bind(
             "Gameplay",
@@ -41,6 +48,7 @@ public partial class BellhomeInventoryUIPlugin : BaseUnityPlugin
         controller.Initialize(
             Logger,
             ToggleBoardKey,
+            RequireBellhomeUnlock,
             AlwaysShowAllSections,
             AllowRemoteMementoDeposit);
 
