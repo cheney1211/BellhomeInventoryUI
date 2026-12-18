@@ -10,7 +10,7 @@ A Hollow Knight: Silksong BepInEx 5 mod that lets you open the Bellhome **Collec
 - **Native Controls**: Supports keyboard and controller navigation/scrolling; press the game's Cancel button to close.
 
 ## Installation
-**Requirement**: [BepInExPack_Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/BepInEx/BepInExPack_Silksong/) (BepInEx 5).
+**Requirement**: [BepInExPack_Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/) (BepInEx 5).
 
 ### Option 1: Mod Manager (Recommended — r2modman / Gale)
 - Install directly from Thunderstore, **or**
@@ -43,7 +43,7 @@ After launching the game once with the mod installed, edit `BepInEx/config/io.gi
 - **无感后台提取**：首次打开时静默提取原版收集板，不切换当前场景音乐、光照、镜头或存档位置。
 
 ## 安装方式
-**前置依赖**：需先安装 `BepInExPack_Silksong`（BepInEx 5）。
+**前置依赖**：需先安装 [BepInExPack_Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)（BepInEx 5）。
 
 ### 方式一：Mod 管理器（推荐：r2modman / Gale）
 - 在管理器中直接从 Thunderstore 搜索安装；或
