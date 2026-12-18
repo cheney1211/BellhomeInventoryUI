@@ -33,6 +33,7 @@ jobs:
       allow-release: 'true'
       is-new-version: ${{ !fromJSON(steps.needs-release.outputs.exists || 'true') }}
       thunderstore-artifact-id: ${{ steps.thunderstore-artifact.outputs.artifact-id }}
+      manual-artifact-id: ${{ steps.manual-artifact.outputs.artifact-id }}
       nuget-artifact-id: ${{ steps.nuget-artifact.outputs.artifact-id }}
 
     steps:
@@ -57,6 +58,12 @@ jobs:
       with:
         path: thunderstore/dist/*.zip
         archive: false
+    - name: Upload manual artifact
+      id: manual-artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: manual/dist/*.zip
+        archive: false
     - name: Upload nuget artifact
       id: nuget-artifact
       uses: actions/upload-artifact@v7
@@ -76,6 +83,7 @@ jobs:
       with:
         subject-path: |
           thunderstore/dist/*.zip
+          manual/dist/*.zip
           nuget/*.nupkg
 
   # Publish to Thunderstore to that users can install it
@@ -174,11 +182,17 @@ jobs:
     if: github.event_name == 'push' && needs.build.outputs.allow-release == 'true' && needs.build.outputs.is-new-version == 'true'
 
     steps:
-    - name: Download artifact
+    - name: Download thunderstore artifact
       uses: actions/download-artifact@v8
       with:
         artifact-ids: ${{ needs.build.outputs.thunderstore-artifact-id }}
         path: thunderstore/dist
+        skip-decompress: true
+    - name: Download manual artifact
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: ${{ needs.build.outputs.manual-artifact-id }}
+        path: manual/dist
         skip-decompress: true
     - name: Release
       uses: softprops/action-gh-release@v3
@@ -191,6 +205,7 @@ jobs:
           Build attested at ${{ needs.build.outputs.attestation-url }}
         files: |
           thunderstore/dist/*.zip
+          manual/dist/*.zip
 
   secret-check:
     runs-on: ubuntu-latest

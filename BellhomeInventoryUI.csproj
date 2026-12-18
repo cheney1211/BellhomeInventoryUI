@@ -41,10 +41,34 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Remove="thunderstore/temp;thunderstore/dist" />
+    <Folder Remove="thunderstore/temp;thunderstore/dist;manual/temp;manual/dist" />
     <None Include="README.md" Pack="True" PackagePath="README.md" />
     <None Include="thunderstore/icon.png" Pack="True" PackagePath="icon.png" />
   </ItemGroup>
+
+  <Target Name="PackageManualMod" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <ManualBinaries Include="$(TargetPath)" />
+      <ManualBinaries Include="$(TargetDir)/$(TargetName).pdb" Condition="Exists('$(TargetDir)/$(TargetName).pdb')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <ManualDir>$(ProjectDir)/manual</ManualDir>
+      <ManualPkgVersion>$([System.String]::Copy($(Version)).Split('-')[0])</ManualPkgVersion>
+    </PropertyGroup>
+
+    <!-- Manual / Vortex / Nexus Mods packaging (BepInEx/plugins/BellhomeInventoryUI/...) -->
+    <RemoveDir Directories="$(ManualDir)/temp;$(ManualDir)/dist" />
+    <MakeDir Directories="$(ManualDir)/temp/BepInEx/plugins/$(AssemblyTitle);$(ManualDir)/dist" />
+    <Copy
+      SourceFiles="@(ManualBinaries)"
+      DestinationFolder="$(ManualDir)/temp/BepInEx/plugins/$(AssemblyTitle)"
+    />
+    <ZipDirectory
+      SourceDirectory="$(ManualDir)/temp"
+      DestinationFile="$(ManualDir)/dist/$(AssemblyTitle)-$(ManualPkgVersion)-manual.zip"
+      Overwrite="true"
+    />
+  </Target>
 
   <Target Name="PackageMod" AfterTargets="PostBuildEvent">
     <ItemGroup>
